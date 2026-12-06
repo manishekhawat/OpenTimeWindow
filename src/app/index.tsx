@@ -1,14 +1,3 @@
-import { router } from 'expo-router';
-import NearbyScreen from '../screens/NearbyScreen';
-import { setSelectedPhoto } from '../services/selection';
+import { Home } from '../screens/Home';
 
-export default function Index() {
-  return (
-    <NearbyScreen
-      onOpen={(photo) => {
-        setSelectedPhoto(photo);
-        router.push('/window');
-      }}
-    />
-  );
-}
+export default Home;

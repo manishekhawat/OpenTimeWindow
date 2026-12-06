@@ -1,51 +1,25 @@
 {
   "expo": {
-    "name": "OpenTimeWindow",
-    "slug": "opentimewindow",
-    "version": "1.0.0",
-    "orientation": "portrait",
-    "icon": "./assets/icon.png",
-    "userInterfaceStyle": "dark",
+    "name": "Compass",
+    "slug": "compass",
+    "version": "0.1.0",
+    "orientation": "default",
+    "userInterfaceStyle": "light",
+    "scheme": "compass",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.manishekhawat.opentimewindow"
+      "bundleIdentifier": "com.manishekhawat.compass"
     },
     "android": {
-      "adaptiveIcon": {
-        "backgroundColor": "#1b1712",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
-      },
+      "package": "com.manishekhawat.compass",
+      "allowBackup": false,
       "predictiveBackGestureEnabled": false,
-      "package": "com.manishekhawat.opentimewindow"
-    },
-    "web": {
-      "favicon": "./assets/favicon.png"
+      "adaptiveIcon": {
+        "backgroundColor": "#3B5BDB"
+      }
     },
     "plugins": [
-      "expo-router",
-      [
-        "expo-camera",
-        {
-          "cameraPermission": "OpenTimeWindow uses the camera to overlay old photos on the live view.",
-          "microphonePermission": false,
-          "recordAudioAndroid": false
-        }
-      ],
-      [
-        "expo-location",
-        {
-          "locationWhenInUsePermission": "OpenTimeWindow uses your location to find old photos taken near you."
-        }
-      ],
-      [
-        "expo-sensors",
-        {
-          "motionPermission": "OpenTimeWindow uses motion data to help you line up the old photo."
-        }
-      ]
-    ],
-    "scheme": "opentimewindow"
+      "expo-router"
+    ]
   }
 }
