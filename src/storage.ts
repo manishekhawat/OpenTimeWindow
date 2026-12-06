@@ -1,16 +1,16 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 /**
- * Everything is stored on this tablet only. Nothing is sent to a server,
+ * Everything is stored on this device only. Nothing is sent to a server,
  * and Android backup is disabled in app.json so the journal never leaves the device.
  */
 export const KEYS = {
-  profile: 'compass.profile',
-  pin: 'compass.parentPin',
-  quests: 'compass.quests',
-  journal: 'compass.journal',
-  runs: 'compass.runs',
-  lastBand: 'compass.lastBand',
+  profile: 'otw.profile',
+  pin: 'otw.parentPin',
+  quests: 'otw.quests',
+  journal: 'otw.journal',
+  runs: 'otw.runs',
+  lastBand: 'otw.lastBand',
 } as const;
 
 export async function load<T>(key: string, fallback: T): Promise<T> {

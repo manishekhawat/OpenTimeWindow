@@ -1,7 +1,7 @@
 /**
  * Safety net.
  *
- * Journal entries never leave the tablet. When an entry contains words that suggest distress,
+ * Journal entries never leave the device. When an entry contains words that suggest distress,
  * harm or abuse, the app gently shows support options. It never blocks the entry or tells
  * anyone automatically; the teen stays in control.
  *

@@ -9,7 +9,7 @@
  * Replace these with the real codes for each pilot school before installing.
  */
 export const PILOT_SCHOOLS: { code: string; name: string }[] = [
-  { code: 'COMPASS-DEMO-2026', name: 'Demo School' },
+  { code: 'OTW-DEMO-2026', name: 'Demo School' },
 ];
 
 export function findSchool(code: string): { code: string; name: string } | null {

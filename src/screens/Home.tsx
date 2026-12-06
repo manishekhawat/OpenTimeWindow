@@ -1,17 +1,18 @@
+import { router } from 'expo-router';
 import React from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useApp } from '../AppContext';
 import { formatDate, nextBandBirthday } from '../age';
-import { router } from 'expo-router';
+import { Icon, IconName } from '../components/Icon';
 import { Tab, tabToPath } from '../components/NavRail';
-import { Body, Button, Card, H1, H2, Muted, Pill } from '../components/ui';
+import { Body, Card, H2, IconRow, Muted, Page, PageHeader, Pill, SectionLabel } from '../components/ui';
 import { BANDS } from '../content/bands';
 import { QUESTS } from '../content/quests';
 import { SCENARIOS } from '../content/scenarios';
-import { bandColors, colors, useLayout } from '../theme';
+import { bandColors, colors, column, radius, type, useLayout } from '../theme';
 
 export function Home() {
-  const { pad, wide } = useLayout();
+  const { wide } = useLayout();
   const { profile, band, naturalBand, quests, journal, runs } = useApp();
   if (!profile || !band || !naturalBand) return null;
   const info = BANDS[band];
@@ -24,62 +25,83 @@ export function Home() {
   const next = nextBandBirthday(profile.dob, naturalBand);
   const nextBandName = naturalBand === 'explorers' ? BANDS.builders.name : naturalBand === 'builders' ? BANDS.leaders.name : null;
 
-  const stats = [
-    { label: 'Scenarios tried', value: `${scenariosTried} / ${bandScenarios.length}`, tab: 'simulator' as Tab },
-    { label: 'Quests completed', value: `${questsDone} / ${bandQuests.length}`, tab: 'quests' as Tab },
-    { label: 'Journal entries', value: String(journal.length), tab: 'journal' as Tab },
+  const stats: { label: string; value: string; caption: string; icon: IconName; tab: Tab }[] = [
+    { label: 'Scenarios tried', value: String(scenariosTried), caption: `of ${bandScenarios.length} for your stage`, icon: 'simulator', tab: 'simulator' },
+    { label: 'Quests completed', value: String(questsDone), caption: `of ${bandQuests.length} for your stage`, icon: 'quests', tab: 'quests' },
+    { label: 'Journal entries', value: String(journal.length), caption: 'private to you', icon: 'journal', tab: 'journal' },
   ];
 
   return (
-    <ScrollView contentContainerStyle={[styles.wrap, { padding: pad }]}>
-      <H1>Hi {profile.firstName} 👋</H1>
-      <Muted style={{ marginBottom: 24 }}>{profile.schoolName}</Muted>
+    <Page>
+      <PageHeader eyebrow={profile.schoolName} title={`Welcome back, ${profile.firstName}`} subtitle="Here's where you are on your journey." />
 
-      <Card style={[styles.bandCard, { backgroundColor: bc.soft, borderColor: bc.soft }]}>
-        <Pill label={`${info.name} · ${info.ages}`} fg="#FFFFFF" bg={bc.main} />
-        <H2 style={{ marginTop: 12, color: bc.main }}>{info.focus}</H2>
-        <Body>This stage is about: {info.themes.toLowerCase()}.</Body>
+      <Card style={[styles.hero, { borderLeftColor: bc.main }]}>
+        <Pill label={`${info.name} · Ages ${info.ages}`} fg={bc.main} bg={bc.soft} />
+        <Text style={[type.title, { color: colors.text, marginTop: 14 }]}>{info.focus}</Text>
+        <Body style={{ marginTop: 4 }}>This stage covers {info.themes.toLowerCase()}.</Body>
         {band !== naturalBand && (
-          <Muted style={{ marginTop: 8 }}>Your parent or guardian has set Compass to this stage for now.</Muted>
+          <Muted style={{ marginTop: 10 }}>Your parent or guardian has set the app to this stage for now.</Muted>
         )}
       </Card>
 
       <View style={[styles.row, !wide && { flexDirection: 'column' }]}>
         {stats.map((s) => (
-          <Card key={s.label} style={styles.stat}>
-            <Muted>{s.label}</Muted>
-            <H1 style={{ marginVertical: 4 }}>{s.value}</H1>
-            <Button label="Open" variant="secondary" onPress={() => router.navigate(tabToPath(s.tab))} />
-          </Card>
+          <Pressable
+            key={s.label}
+            accessibilityRole="button"
+            accessibilityLabel={`${s.label}: ${s.value}. Open`}
+            onPress={() => router.navigate(tabToPath(s.tab))}
+            style={({ pressed }) => [column(wide), pressed && { opacity: 0.85 }]}
+          >
+            <Card style={styles.stat}>
+              <View style={styles.statTop}>
+                <View style={[styles.statIcon, { backgroundColor: colors.primarySoft }]}>
+                  <Icon name={s.icon} size={20} color={colors.primary} />
+                </View>
+                <Icon name="forward" size={18} color={colors.subtle} />
+              </View>
+              <Text style={[type.small, { color: colors.muted, marginTop: 16 }]}>{s.label}</Text>
+              <Text style={styles.statValue}>{s.value}</Text>
+              <Muted>{s.caption}</Muted>
+            </Card>
+          </Pressable>
         ))}
       </View>
 
       <View style={[styles.row, !wide && { flexDirection: 'column' }]}>
-        <Card style={{ flex: 1 }}>
-          <H2>Unlocked for you</H2>
+        <Card style={column(wide)}>
+          <SectionLabel>Unlocked for you</SectionLabel>
           {info.unlocked.map((u) => (
-            <Body key={u}>✓ {u}</Body>
+            <IconRow key={u} icon="checkCircle" color={colors.success}>{u}</IconRow>
           ))}
         </Card>
-        <Card style={{ flex: 1 }}>
-          <H2>What's next</H2>
+        <Card style={column(wide)}>
+          <SectionLabel>What's next</SectionLabel>
           {next && nextBandName ? (
-            <Body>
-              {nextBandName} unlocks on your birthday, {formatDate(next)}. You'll get new scenarios, quests and
-              {naturalBand === 'explorers' ? ' mentor circles and your leadership portfolio.' : ' a portfolio you can export for applications.'}
-            </Body>
+            <>
+              <IconRow icon="calendar">{nextBandName} unlocks on {formatDate(next)}</IconRow>
+              <Body style={{ marginTop: 8 }}>
+                You'll get new scenarios and quests,
+                {naturalBand === 'explorers' ? ' plus your leadership portfolio.' : ' plus a portfolio you can export for applications.'}
+              </Body>
+            </>
           ) : (
-            <Body>You're in the final stage. Finish your capstone project and build a portfolio you're proud of.</Body>
+            <>
+              <H2>Final stage</H2>
+              <Body>Finish your capstone project and build a portfolio you're proud of.</Body>
+            </>
           )}
         </Card>
       </View>
-    </ScrollView>
+    </Page>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: { padding: 36, gap: 20, backgroundColor: colors.bg },
-  bandCard: { padding: 28 },
+  hero: { borderLeftWidth: 5, paddingVertical: 26 },
   row: { flexDirection: 'row', gap: 20 },
-  stat: { flex: 1, gap: 8 },
+  stat: { flexGrow: 1, paddingVertical: 20 },
+  statTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  statIcon: { width: 40, height: 40, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
+  statValue: { fontSize: 34, lineHeight: 42, fontWeight: '700', color: colors.text, letterSpacing: -0.5 },
 });

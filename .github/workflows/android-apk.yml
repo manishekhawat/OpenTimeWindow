@@ -55,11 +55,11 @@ jobs:
       - name: Rename APK
         run: |
           mkdir -p dist
-          cp android/app/build/outputs/apk/release/app-release.apk dist/Compass-${{ github.run_number }}.apk
+          cp android/app/build/outputs/apk/release/app-release.apk dist/OpenTimeWindow-${{ github.run_number }}.apk
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Compass-apk
+          name: OpenTimeWindow-apk
           path: dist/*.apk
 
       # A release gives a direct download link that works from a phone.
@@ -68,7 +68,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
-          name: Compass build ${{ github.run_number }}
+          name: OpenTimeWindow build ${{ github.run_number }}
           body: |
             Test build from commit ${{ github.sha }}.
             Download the .apk below on your Android phone and open it to install (allow "install unknown apps" when asked).
