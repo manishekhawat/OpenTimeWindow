@@ -3,9 +3,10 @@ import React from 'react';
 import { Modal, StyleSheet, View } from 'react-native';
 import { useApp } from '../AppContext';
 import { BANDS } from '../content/bands';
-import { bandColors, useLayout } from '../theme';
+import { bandColors, colors, useLayout } from '../theme';
 import { BottomBar, NavRail, pathToTab, Tab, tabToPath } from './NavRail';
-import { Body, Button, Card, H1, H2, Muted, Pill } from './ui';
+import { Icon } from './Icon';
+import { Button, Card, H1, IconRow, Muted, Pill } from './ui';
 
 /**
  * App frame once the teen is signed up: side rail on tablets, bottom tab bar on phones,
@@ -33,12 +34,14 @@ export function Shell() {
         <View style={styles.backdrop}>
           {levelUp && (
             <Card style={styles.levelUp}>
-              <Pill label="Level up 🎉" fg="#FFFFFF" bg={bandColors[levelUp].main} />
+              <View style={[styles.badge, { backgroundColor: bandColors[levelUp].soft }]}>
+                <Icon name="star" size={28} color={bandColors[levelUp].main} />
+              </View>
+              <Pill label={`New stage · Ages ${BANDS[levelUp].ages}`} fg={bandColors[levelUp].main} bg={bandColors[levelUp].soft} />
               <H1 style={{ marginTop: 12 }}>Welcome to {BANDS[levelUp].name}</H1>
-              <H2 style={{ color: bandColors[levelUp].main }}>{BANDS[levelUp].focus}</H2>
-              <Muted style={{ marginBottom: 8 }}>New for you:</Muted>
+              <Muted style={{ marginBottom: 16 }}>{BANDS[levelUp].focus}</Muted>
               {BANDS[levelUp].unlocked.map((u) => (
-                <Body key={u}>• {u}</Body>
+                <IconRow key={u} icon="checkCircle" color={colors.success}>{u}</IconRow>
               ))}
               <Button label="Let's go" onPress={dismissLevelUp} style={{ marginTop: 24 }} />
             </Card>
@@ -50,6 +53,7 @@ export function Shell() {
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: 'rgba(20,24,40,0.45)', alignItems: 'center', justifyContent: 'center', padding: 24 },
-  levelUp: { width: '100%', maxWidth: 560, padding: 32 },
+  backdrop: { flex: 1, backgroundColor: 'rgba(15,23,42,0.5)', alignItems: 'center', justifyContent: 'center', padding: 24 },
+  levelUp: { width: '100%', maxWidth: 520, padding: 32 },
+  badge: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', marginBottom: 16 },
 });

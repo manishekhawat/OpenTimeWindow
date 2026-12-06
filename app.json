@@ -1,22 +1,29 @@
 {
   "expo": {
-    "name": "Compass",
-    "slug": "compass",
+    "name": "OpenTimeWindow",
+    "slug": "opentimewindow",
     "version": "0.1.0",
     "orientation": "default",
+    "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
-    "scheme": "compass",
+    "scheme": "opentimewindow",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.manishekhawat.compass"
+      "bundleIdentifier": "com.manishekhawat.opentimewindow"
     },
     "android": {
-      "package": "com.manishekhawat.compass",
+      "package": "com.manishekhawat.opentimewindow",
       "allowBackup": false,
       "predictiveBackGestureEnabled": false,
       "adaptiveIcon": {
-        "backgroundColor": "#3B5BDB"
+        "backgroundColor": "#312E81",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
       }
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
     },
     "plugins": [
       "expo-router"

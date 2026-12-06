@@ -1,51 +1,65 @@
 import React, { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useApp } from '../AppContext';
-import { Body, Button, Card, H1, H2, Muted, Pill } from '../components/ui';
+import { Icon } from '../components/Icon';
+import { Body, Button, Card, H2, Muted, Page, PageHeader, Pill, SectionLabel } from '../components/ui';
 import { BANDS } from '../content/bands';
 import { SCENARIOS } from '../content/scenarios';
-import { bandColors, colors, outcomeStyle, useLayout } from '../theme';
+import { bandColors, colors, outcomeStyle, radius, type, useLayout } from '../theme';
 import { Scenario } from '../types';
 
 export function Simulator() {
-  const { pad, wide } = useLayout();
+  const { wide } = useLayout();
   const { band, runs } = useApp();
   const [active, setActive] = useState<Scenario | null>(null);
   if (!band) return null;
 
-  if (active) return <Player scenario={active} onExit={() => setActive(null)} />;
+  if (active) return <Player key={active.id} scenario={active} onExit={() => setActive(null)} />;
 
   const list = SCENARIOS.filter((s) => s.band === band);
   const bc = bandColors[band];
 
   return (
-    <ScrollView contentContainerStyle={[styles.wrap, { padding: pad }]}>
-      <H1>Pressure simulator</H1>
-      <Muted style={{ marginBottom: 24 }}>
-        {BANDS[band].simulatorLevel} level. Play a tough moment, see where your choices lead, then replay it
-        and try something different. There are no wrong turns here; this is practice.
-      </Muted>
+    <Page>
+      <PageHeader
+        eyebrow={`Practice · ${BANDS[band].simulatorLevel} level`}
+        title="Pressure simulator"
+        subtitle="Play through a tough moment, see where your choices lead, then replay it and try something different. This is practice, so there are no wrong turns."
+      />
       <View style={[styles.grid, !wide && { flexDirection: 'column' }]}>
-        {list.map((s) => {
+        {list.map((s, i) => {
           const endings = new Set(runs.filter((r) => r.scenarioId === s.id).map((r) => r.endingId));
           const total = Object.values(s.nodes).filter((n) => n.ending).length;
           return (
-            <Card key={s.id} style={wide ? styles.tile : { minHeight: 200 }}>
+            <Card key={s.id} style={[styles.tile, !wide && { flexBasis: 'auto' }]}>
+              <SectionLabel style={{ color: bc.main }}>Scenario {i + 1}</SectionLabel>
               <H2>{s.title}</H2>
-              <Body style={{ marginBottom: 12 }}>{s.summary}</Body>
-              <Pill label={`Endings found: ${endings.size} / ${total}`} fg={bc.main} bg={bc.soft} />
-              <View style={{ flex: 1 }} />
-              <Button label={endings.size ? 'Play again' : 'Play'} onPress={() => setActive(s)} style={{ marginTop: 20 }} />
+              <Body>{s.summary}</Body>
+              <View style={{ flex: 1, minHeight: 16 }} />
+              <View style={styles.progressRow}>
+                <Muted>Endings found</Muted>
+                <Muted style={{ fontWeight: '700', color: colors.text }}>{endings.size} of {total}</Muted>
+              </View>
+              <View style={styles.track}>
+                <View style={[styles.fill, { backgroundColor: bc.main, width: `${(endings.size / total) * 100}%` as `${number}%` }]} />
+              </View>
+              <Button
+                label={endings.size ? 'Play again' : 'Start scenario'}
+                icon={endings.size ? 'replay' : undefined}
+                variant={endings.size ? 'secondary' : 'primary'}
+                onPress={() => setActive(s)}
+                style={{ marginTop: 20 }}
+              />
             </Card>
           );
         })}
       </View>
-    </ScrollView>
+    </Page>
   );
 }
 
 function Player(props: { scenario: Scenario; onExit: () => void }) {
-  const { pad, phone } = useLayout();
+  const { phone } = useLayout();
   const { recordRun } = useApp();
   const { scenario } = props;
   const [nodeId, setNodeId] = useState(scenario.start);
@@ -55,8 +69,7 @@ function Player(props: { scenario: Scenario; onExit: () => void }) {
   const choose = (label: string, next: string) => {
     setPath((p) => [...p, label]);
     setNodeId(next);
-    const target = scenario.nodes[next];
-    if (target?.ending) {
+    if (scenario.nodes[next]?.ending) {
       recordRun({ scenarioId: scenario.id, endingId: next, completedAt: new Date().toISOString() });
     }
   };
@@ -66,58 +79,88 @@ function Player(props: { scenario: Scenario; onExit: () => void }) {
     setPath([]);
   };
 
+  const storySize = phone ? { fontSize: 18, lineHeight: 28 } : { fontSize: 20, lineHeight: 31 };
+
   return (
-    <ScrollView contentContainerStyle={[styles.wrap, { padding: pad }]}>
-      <Pressable onPress={props.onExit} accessibilityRole="button">
-        <Text style={styles.back}>← All scenarios</Text>
+    <Page>
+      <Pressable onPress={props.onExit} accessibilityRole="button" style={styles.back}>
+        <Icon name="back" size={18} color={colors.primary} />
+        <Text style={styles.backText}>All scenarios</Text>
       </Pressable>
-      <H1>{scenario.title}</H1>
+      <PageHeader eyebrow="Pressure simulator" title={scenario.title} />
 
       {path.length > 0 && (
-        <Muted style={{ marginBottom: 16 }}>Your choices so far: {path.join('  →  ')}</Muted>
+        <View style={styles.path}>
+          {path.map((p, i) => (
+            <View key={i} style={styles.pathStep}>
+              <Text style={styles.pathNum}>{i + 1}</Text>
+              <Text style={[type.small, { color: colors.textSoft, flex: 1 }]}>{p}</Text>
+            </View>
+          ))}
+        </View>
       )}
 
       {node.ending ? (
-        <Card style={[styles.storyCard, phone && { padding: 20 }, { backgroundColor: outcomeStyle[node.ending.outcome].bg, borderColor: outcomeStyle[node.ending.outcome].bg }]}>
-          <Pill label={outcomeStyle[node.ending.outcome].label} fg="#FFFFFF" bg={outcomeStyle[node.ending.outcome].fg} />
+        <Card style={[styles.story, phone && { padding: 22 }, { borderTopColor: outcomeStyle[node.ending.outcome].fg }]}>
+          <Pill
+            label={outcomeStyle[node.ending.outcome].label}
+            fg={outcomeStyle[node.ending.outcome].fg}
+            bg={outcomeStyle[node.ending.outcome].bg}
+          />
           <H2 style={{ marginTop: 14 }}>{node.ending.title}</H2>
-          <Body style={styles.story}>{node.ending.takeaway}</Body>
+          <Text style={[storySize, { color: colors.textSoft }]}>{node.ending.takeaway}</Text>
           <View style={styles.actions}>
-            <Button label="Replay with different choices" onPress={restart} />
+            <Button label="Replay with different choices" icon="replay" onPress={restart} />
             <Button label="Back to scenarios" variant="secondary" onPress={props.onExit} />
           </View>
         </Card>
       ) : (
-        <Card style={[styles.storyCard, phone && { padding: 20 }]}>
-          <Body style={[styles.story, phone && { fontSize: 18, lineHeight: 28 }]}>{node.text}</Body>
-          <Muted style={{ marginVertical: 16 }}>What do you do?</Muted>
-          {node.choices?.map((c) => (
-            <Pressable
-              key={c.next + c.label}
-              accessibilityRole="button"
-              onPress={() => choose(c.label, c.next)}
-              style={({ pressed }) => [styles.choice, pressed && { backgroundColor: colors.primarySoft }]}
-            >
-              <Text style={styles.choiceText}>{c.label}</Text>
-            </Pressable>
-          ))}
+        <Card style={[styles.story, phone && { padding: 22 }]}>
+          <Text style={[storySize, { color: colors.text }]}>{node.text}</Text>
+          <SectionLabel style={{ marginTop: 24 }}>What do you do?</SectionLabel>
+          <View style={{ gap: 10 }}>
+            {node.choices?.map((c, i) => (
+              <Pressable
+                key={c.next + c.label}
+                accessibilityRole="button"
+                onPress={() => choose(c.label, c.next)}
+                style={({ pressed }) => [styles.choice, pressed && { backgroundColor: colors.primarySoft, borderColor: colors.primary }]}
+              >
+                <View style={styles.choiceKey}>
+                  <Text style={styles.choiceKeyText}>{String.fromCharCode(65 + i)}</Text>
+                </View>
+                <Text style={styles.choiceText}>{c.label}</Text>
+                <Icon name="forward" size={18} color={colors.subtle} />
+              </Pressable>
+            ))}
+          </View>
         </Card>
       )}
-    </ScrollView>
+    </Page>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: { padding: 36, backgroundColor: colors.bg },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 20 },
-  tile: { flexBasis: 360, flexGrow: 1, minHeight: 240 },
-  back: { color: colors.primary, fontSize: 17, fontWeight: '600', marginBottom: 16 },
-  storyCard: { maxWidth: 860, padding: 32 },
-  story: { fontSize: 21, lineHeight: 32 },
-  choice: {
-    borderWidth: 1.5, borderColor: colors.primary, borderRadius: 14, padding: 18, marginBottom: 12,
-    backgroundColor: colors.surface,
+  tile: { flexBasis: 340, flexGrow: 1, minHeight: 280 },
+  progressRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 8 },
+  track: { height: 6, borderRadius: 3, backgroundColor: colors.surfaceAlt, overflow: 'hidden' },
+  fill: { height: 6, borderRadius: 3 },
+  back: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', paddingVertical: 4 },
+  backText: { color: colors.primary, fontSize: 16, fontWeight: '600' },
+  path: { gap: 8 },
+  pathStep: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  pathNum: {
+    width: 24, height: 24, borderRadius: 12, backgroundColor: colors.surfaceAlt, textAlign: 'center',
+    lineHeight: 24, fontSize: 12, fontWeight: '700', color: colors.muted, overflow: 'hidden',
   },
-  choiceText: { fontSize: 18, lineHeight: 26, color: colors.text, fontWeight: '500' },
+  story: { maxWidth: 860, padding: 32, borderTopWidth: 4, borderTopColor: colors.primary },
+  choice: {
+    flexDirection: 'row', alignItems: 'center', gap: 14, borderWidth: 1, borderColor: colors.border,
+    borderRadius: radius.md, padding: 16, backgroundColor: colors.surface,
+  },
+  choiceKey: { width: 32, height: 32, borderRadius: radius.sm, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
+  choiceKeyText: { color: colors.primary, fontWeight: '700', fontSize: 15 },
+  choiceText: { flex: 1, fontSize: 17, lineHeight: 25, color: colors.text },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 24 },
 });

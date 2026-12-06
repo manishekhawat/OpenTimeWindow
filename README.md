@@ -1,6 +1,8 @@
-# Compass: teen leadership app (Android tablet and phone pilot)
+# OpenTimeWindow
 
-A React Native (Expo) app for students aged 13–18. It works on Android tablets and phones from the same APK:
+A teen leadership app for students aged 13–18: practise tough moments, take on real-world quests and grow into a leader. Android tablet and phone pilot.
+
+Built with React Native and Expo. One APK works on Android tablets and phones:
 - **Tablets** (such as the Samsung Galaxy Tab S9+): side navigation rail, two-column layouts, landscape or portrait.
 - **Phones** (screens under 600dp wide): bottom tab bar, single-column layouts, tighter spacing.
 
@@ -23,7 +25,7 @@ Band rules built in:
 
 Safety and privacy by design:
 - No chat, messaging, followers, feeds or ads. No contact between users at all.
-- Everything is stored on the tablet only. Nothing is sent to any server. Android backup is turned off (`allowBackup: false`) so the journal never goes to the cloud.
+- Everything is stored on the device only. Nothing is sent to any server. Android backup is turned off (`allowBackup: false`) so the journal never goes to the cloud.
 - The journal is private to the teen. The parent PIN does not unlock it.
 - If a journal entry contains words suggesting distress, harm or abuse, a gentle support screen with helplines appears. It never blocks the teen and never notifies anyone automatically.
 - Consent gate: the app will not open without a school pilot code. The school only gives out the code after a parent or guardian signs the consent form.
@@ -44,7 +46,7 @@ npx expo start          # then open in Expo Go, or press "a" for an Android emul
 Checks: `npx tsc --noEmit` and `npx expo lint`.
 
 ### Test login
-Use the pilot code **COMPASS-DEMO-2026** and any date of birth that makes the user 13–18.
+Use the pilot code **OTW-DEMO-2026** and any date of birth that makes the user 13–18.
 
 ## Project structure
 
@@ -52,6 +54,10 @@ Use the pilot code **COMPASS-DEMO-2026** and any date of birth that makes the us
 src/app/                   Expo Router routes: _layout (sign-up gate), index (home), simulator,
                            quests, journal, help, settings
 src/components/Shell.tsx   App frame: side rail on tablets, bottom tabs on phones, level-up pop-up
+src/components/ui.tsx      Design system: Page, PageHeader, Card, Button, Field, Pill and more
+src/components/Icon.tsx    All icons (SF Symbols on iOS, Material Symbols on Android via expo-symbols)
+src/theme.ts               Colours, type scale, spacing and layout breakpoints
+assets/                    App icon, Android adaptive icon layers and in-app logo
 src/AppContext.tsx         All app state and on-device storage
 src/age.ts                 Age calculation and band rules
 src/config.ts              Pilot school codes  ← edit before the pilot
@@ -74,7 +80,7 @@ Adding content needs no code changes elsewhere: add a scenario object to `scenar
 3. **Legal review.** Have a lawyer confirm the consent approach meets India's DPDP Act rules for children (under 18).
 4. **Safeguarding review.** Have the school's safeguarding lead or counsellor review every scenario, ending and quest, and the support-trigger words in `safety.ts`.
 5. **Helplines.** Confirm each number in `safety.ts` is current, and add the school counsellor's contact if they agree.
-6. **One student per tablet.** Data is stored per tablet. For shared school tablets, reset the app between students (Settings → Reset) or add multi-user support first.
+6. **One student per tablet.** Data is stored per device. For shared school tablets, reset the app between students (Settings → Reset) or add multi-user support first.
 7. **PIN limits.** The parent PIN has no lockout after wrong attempts and can't be recovered (only reset by reinstalling). Fine for a pilot; improve before a wider rollout.
 
 ## Not in this version (next steps)
